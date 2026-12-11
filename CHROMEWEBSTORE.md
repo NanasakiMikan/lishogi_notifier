@@ -53,6 +53,16 @@ Japanese
 | Screenshot 3 [RECOMMENDED] | 1280×800 | ✅ Ready | store-assets/screenshots/03-notification.png |
 | Small Promo Tile [RECOMMENDED] | 440×280 | ✅ Ready | store-assets/small-promo-440x280.png |
 
+**English (en) assets** — use these when the store listing language is English:
+
+| Asset | Dimensions | Status | Filename |
+|-------|-----------|--------|----------|
+| Screenshot 1 [REQUIRED] | 1280×800 | ✅ Ready | store-assets/en/screenshots/01-popup.png |
+| Screenshot 2 [RECOMMENDED] | 1280×800 | ✅ Ready | store-assets/en/screenshots/02-options.png |
+| Screenshot 3 [RECOMMENDED] | 1280×800 | ✅ Ready | store-assets/en/screenshots/03-notification.png |
+| Small Promo Tile [RECOMMENDED] | 440×280 | ✅ Ready | store-assets/en/small-promo-440x280.png |
+
+
 ### Screenshot Notes
 1. ポップアップ全体(挑戦・お知らせ・対局一覧とカウントダウン)
 2. 設定画面(しきい値・通知トグル・テスト通知)
