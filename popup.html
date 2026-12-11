@@ -2,18 +2,18 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8" />
-  <title>Lishogi 通知</title>
+  <title>Lishogi</title>
   <link rel="stylesheet" href="popup.css" />
 </head>
 <body>
   <header>
     <div class="title">
       <img src="icons/icon32.png" width="20" height="20" alt="" />
-      <span>Lishogi 通知</span>
+      <span data-i18n="popup.title">Lishogi</span>
     </div>
     <div class="header-buttons">
-      <button id="btn-refresh" title="今すぐ更新">⟳</button>
-      <button id="btn-options" title="設定">⚙</button>
+      <button id="btn-refresh" title="Refresh" data-i18n-title="popup.refreshTitle">⟳</button>
+      <button id="btn-options" title="Settings" data-i18n-title="popup.optionsTitle">⚙</button>
     </div>
   </header>
 
@@ -22,25 +22,25 @@
 
   <main>
     <section id="section-challenges">
-      <h2>挑戦 <span id="challenges-count" class="count"></span></h2>
+      <h2><span data-i18n="popup.section.challenges">Challenges</span> <span id="challenges-count" class="count"></span></h2>
       <ul id="challenges-list" class="list"></ul>
     </section>
 
     <section id="section-notify">
-      <h2>お知らせ <span id="notify-count" class="count"></span></h2>
+      <h2><span data-i18n="popup.section.notify">Notifications</span> <span id="notify-count" class="count"></span></h2>
       <ul id="notify-list" class="list"></ul>
     </section>
 
     <section id="section-games">
-      <h2>通信将棋 <span id="games-count" class="count"></span></h2>
+      <h2><span data-i18n="popup.section.games">Correspondence</span> <span id="games-count" class="count"></span></h2>
       <ul id="games-list" class="list"></ul>
-      <p id="games-empty" class="empty hidden">進行中の通信将棋はありません</p>
+      <p id="games-empty" class="empty hidden"></p>
     </section>
   </main>
 
   <footer>
     <span id="last-updated"></span>
-    <span id="refreshing" class="hidden">更新中…</span>
+    <span id="refreshing" class="hidden" data-i18n="popup.refreshing">Refreshing…</span>
   </footer>
 
   <script type="module" src="popup.js"></script>

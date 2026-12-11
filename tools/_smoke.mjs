@@ -198,7 +198,7 @@ async function send(msg) {
 
 // ---- 1回目ポーリング(シード) ----
 console.log("[1] 初回ポーリング(シード)");
-store.settings = { token: "lip_TESTTOKEN" }; // デフォルトは空なのでテスト用トークンを注入
+store.settings = { token: "lip_TESTTOKEN", language: "ja" }; // デフォルトは空なのでテスト用トークンを注入(表示言語も固定)
 await triggerPoll();
 {
   const resp = await send({ type: "GET_STATE" });
@@ -361,6 +361,58 @@ console.log("[6] 手番の赤はポップアップで解除");
   await triggerPoll();
   resp = await send({ type: "GET_STATE" });
   assert(resp.state.turnAlert === false, "同一手番のまま再ポーリングしても赤にならない");
+}
+
+console.log("[7] 言語切替 (ja / en / auto)");
+{
+  const { createTranslator } = await import(pathToFileURL(path.join(process.cwd(), "lib/i18n.js")).href);
+  const { formatRemaining, describeChallenge } = await import(
+    pathToFileURL(path.join(process.cwd(), "lib/format.js")).href
+  );
+  const { normalizeLang } = await import(pathToFileURL(path.join(process.cwd(), "lib/i18n.js")).href);
+
+  assert(normalizeLang("auto", "ja-JP") === "ja", "auto + ja-JP → ja");
+  assert(normalizeLang("auto", "en-US") === "en", "auto + en-US → en");
+  assert(normalizeLang("auto", "") === "en", "auto + 不明 → en(基本は英語)");
+  assert(normalizeLang("ja", "en-US") === "ja", "明示 ja は UI 言語より優先");
+  assert(normalizeLang("en", "ja-JP") === "en", "明示 en は UI 言語より優先");
+
+  const tEn = createTranslator("en");
+  const tJa = createTranslator("ja");
+  assert(tEn("popup.title") === "Lishogi Notifier", `en popup.title: ${tEn("popup.title")}`);
+  assert(formatRemaining(90000, false, "en") === "1d 1h", `en formatRemaining: ${formatRemaining(90000, false, "en")}`);
+  assert(formatRemaining(90000, false, "ja") === "1日1時間", `ja formatRemaining: ${formatRemaining(90000, false, "ja")}`);
+
+  const chal = {
+    id: "chalI18N",
+    challenger: { id: "oppUser", name: "テスト相手", rating: 1800 },
+    perf: { name: "correspondence" },
+    timeControl: { type: "correspondence", daysPerTurn: 2 },
+    rated: true,
+  };
+  assert(
+    describeChallenge(chal, "en").title === "Challenge from テスト相手",
+    `en describeChallenge: ${describeChallenge(chal, "en").title}`
+  );
+  assert(
+    describeChallenge(chal, "en").text.includes("2 days/move"),
+    `en days/move: ${describeChallenge(chal, "en").text}`
+  );
+  assert(
+    describeChallenge(chal, "ja").text.includes("2日1手"),
+    `ja days/move: ${describeChallenge(chal, "ja").text}`
+  );
+
+  // 設定言語を切り替えると state の解決済み言語も変わる
+  store.settings = { ...store.settings, language: "en" };
+  let resp = await send({ type: "GET_STATE" });
+  assert(resp.state.settings.lang === "en", `state.settings.lang=en (${resp.state.settings.lang})`);
+  store.settings = { ...store.settings, language: "ja" };
+  resp = await send({ type: "GET_STATE" });
+  assert(resp.state.settings.lang === "ja", `state.settings.lang=ja (${resp.state.settings.lang})`);
+  // テスト後のポーリングが日本語のまま動くこと
+  await triggerPoll();
+  assert(iconState.dir === "icon", `言語切替後もアイコン判定は正常 (${iconState.dir})`);
 }
 
 console.log(process.exitCode ? "=== FAIL ===" : "=== ALL OK ===");

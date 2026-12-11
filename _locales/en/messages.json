@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "Lishogi Correspondence & Notifications"
+  },
+  "extensionDescription": {
+    "message": "Monitors Lishogi correspondence games, notifications and challenges, turning the icon red and sending desktop notifications."
+  },
+  "actionTitle": {
+    "message": "Lishogi Correspondence & Notifications"
+  }
+}

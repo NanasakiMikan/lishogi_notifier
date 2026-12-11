@@ -1,10 +1,13 @@
 // ポップアップ: 開いた時点のキャッシュを即表示 → 既読ACK → 裏で更新 → 再表示
 
 import { formatRemaining, formatRelativeJst } from "./lib/format.js";
+import { createTranslator, applyI18n } from "./lib/i18n.js";
 
 const $ = (id) => document.getElementById(id);
 
 let state = null;
+let lang = "en";
+let t = createTranslator(lang);
 let sessionNewKeys = new Set(); // この表示セッションで「新着」として点灯させるキー
 let tickTimer = null;
 
@@ -43,15 +46,15 @@ function renderBanners(st) {
   if (st.tokenInvalid) {
     banners.push({
       cls: "",
-      html: `APIトークンが無効のようです。設定で再入力してください。`,
-      action: { label: "設定", id: "banner-options" },
+      html: t("popup.tokenInvalid"),
+      action: { label: t("common.settings"), id: "banner-options" },
     });
   }
   if (st.sessionNeeded) {
     banners.push({
       cls: "info",
-      html: `お知らせの取得には、このChromeでのlishogi.orgログインが必要です。`,
-      action: { label: "ログイン", id: "banner-login" },
+      html: t("popup.sessionNeeded"),
+      action: { label: t("common.login"), id: "banner-login" },
     });
   }
   if (st.lastError) {
@@ -82,7 +85,7 @@ function renderChallenges(st) {
   const items = st.challenges || [];
   // 空のときはセクションごと非表示
   section.classList.toggle("hidden", items.length === 0);
-  count.textContent = items.length > 0 ? `${items.length}件` : "";
+  count.textContent = items.length > 0 ? t("count.items", { count: items.length }) : "";
   if (items.length === 0) {
     list.innerHTML = "";
     return;
@@ -92,10 +95,10 @@ function renderChallenges(st) {
       (c) => `<li class="item challenge" data-url="${esc(c.url)}" data-challenge="${esc(c.id)}">
         <div class="item-row">
           <span class="item-title"><span class="new-dot"></span>${esc(c.title)}</span>
-          <button class="dismiss" title="この挑戦を非表示(二度と表示しない)">×</button>
+          <button class="dismiss" title="${esc(t("popup.dismissChallenge"))}">×</button>
         </div>
         ${c.text ? `<div class="item-text">${esc(c.text)}</div>` : ""}
-        <div class="item-hint">クリックで受け入れ/拒否のページを開きます</div>
+        <div class="item-hint">${esc(t("popup.challengeHint"))}</div>
       </li>`
     )
     .join("");
@@ -110,7 +113,7 @@ function renderNotifications(st) {
   const items = (st.notifications || []).slice(0, 8);
   // 空のときはセクションごと非表示
   section.classList.toggle("hidden", items.length === 0);
-  count.textContent = st.notificationsUnread > 0 ? `未読 ${st.notificationsUnread}` : "";
+  count.textContent = st.notificationsUnread > 0 ? t("notify.unread", { count: st.notificationsUnread }) : "";
   if (items.length === 0) {
     list.innerHTML = "";
     return;
@@ -121,8 +124,8 @@ function renderNotifications(st) {
       return `<li class="item" data-url="${esc(n.url)}" data-idx="${i}" data-key="${esc(n.key)}">
         <div class="item-row">
           <span class="item-title">${isNew ? '<span class="new-dot"></span>' : ""}${esc(n.title)}</span>
-          <span class="item-date">${esc(formatRelativeJst(n.date))}</span>
-          <button class="dismiss" title="このお知らせを非表示(二度と表示しない)">×</button>
+          <span class="item-date">${esc(formatRelativeJst(n.date, lang))}</span>
+          <button class="dismiss" title="${esc(t("popup.dismissNotification"))}">×</button>
         </div>
         ${n.text ? `<div class="item-text">${esc(n.text)}</div>` : ""}
       </li>`;
@@ -146,14 +149,20 @@ function renderGames(st) {
     return av - bv;
   });
   const myTurnCount = games.filter((g) => g.isMyTurn).length;
-  count.textContent =
-    games.length > 0 ? `${games.length}局${myTurnCount > 0 ? `(自分の番 ${myTurnCount})` : ""}` : "";
+  if (games.length > 0) {
+    count.textContent =
+      myTurnCount > 0
+        ? t("games.countMyTurn", { count: games.length, my: myTurnCount })
+        : t("games.count", { count: games.length });
+  } else {
+    count.textContent = "";
+  }
   if (games.length === 0) {
     list.innerHTML = "";
     empty.classList.remove("hidden");
     empty.textContent = st.settings.hasToken
-      ? "進行中の通信将棋はありません"
-      : "APIトークンを設定すると対局を表示できます";
+      ? t("popup.games.empty")
+      : t("popup.games.emptyNoToken");
     return;
   }
   empty.classList.add("hidden");
@@ -161,13 +170,13 @@ function renderGames(st) {
     .map((g, i) => {
       const colorBadge =
         g.color === "sente"
-          ? '<span class="badge sente">先手</span>'
+          ? `<span class="badge sente">${esc(t("common.sente"))}</span>`
           : g.color === "gote"
-          ? '<span class="badge gote">後手</span>'
+          ? `<span class="badge gote">${esc(t("common.gote"))}</span>`
           : "";
       const turnBadge = g.isMyTurn
-        ? '<span class="badge my-turn">あなたの番</span>'
-        : '<span class="badge their-turn">相手番</span>';
+        ? `<span class="badge my-turn">${esc(t("common.myTurn"))}</span>`
+        : `<span class="badge their-turn">${esc(t("common.theirTurn"))}</span>`;
       return `<li class="item ${g.urgent ? "urgent" : ""}" data-url="${esc(g.url)}" data-game="${esc(g.gameId)}">
         <div class="game-top">
           ${turnBadge}${colorBadge}
@@ -175,8 +184,8 @@ function renderGames(st) {
           ${g.opponentRating != null ? `<span class="game-rating">(${g.opponentRating})</span>` : ""}
         </div>
         <div class="game-time">
-          <span class="label">残り</span><span data-remaining="${esc(g.gameId)}">${
-            g.secondsLeft != null ? formatRemaining(currentSeconds(g)) : "—"
+          <span class="label">${esc(t("common.remaining"))}</span><span data-remaining="${esc(g.gameId)}">${
+            g.secondsLeft != null ? formatRemaining(currentSeconds(g), false, lang) : "—"
           }</span>
         </div>
       </li>`;
@@ -199,7 +208,7 @@ function tickRemaining() {
     const el = document.querySelector(`[data-remaining="${CSS.escape(g.gameId)}"]`);
     if (el) {
       const s = currentSeconds(g);
-      el.textContent = s != null ? formatRemaining(s, s < 3600) : "—";
+      el.textContent = s != null ? formatRemaining(s, s < 3600, lang) : "—";
     }
   }
 }
@@ -237,12 +246,18 @@ function renderFooter(st) {
   const el = $("last-updated");
   if (st.lastPollAt) {
     const d = new Date(st.lastPollAt);
-    el.textContent = `最終更新 ${d.getHours().toString().padStart(2, "0")}:${d
-      .getMinutes()
-      .toString()
-      .padStart(2, "0")}:${d.getSeconds().toString().padStart(2, "0")} (毎${st.settings.pollMinutes || 5}分)`;
+    const time = d.toLocaleTimeString(lang === "ja" ? "ja-JP" : "en-US", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: lang !== "ja",
+    });
+    el.textContent = t("popup.footer.updated", {
+      time,
+      minutes: st.settings.pollMinutes || 5,
+    });
   } else {
-    el.textContent = "まだ更新されていません";
+    el.textContent = t("popup.footer.never");
   }
 }
 
@@ -255,11 +270,18 @@ function renderAlertReasons(st) {
     return;
   }
   el.classList.remove("hidden");
-  el.innerHTML = `<span class="dot"></span>アイコンが赤い理由: ${esc(st.alertReasons.join(" / "))}`;
+  el.innerHTML = `<span class="dot"></span>${esc(
+    t("popup.alertReason", { reasons: st.alertReasons.join(" / ") })
+  )}`;
 }
 
 function render(st) {
   state = st;
+  lang = st.settings?.lang || lang;
+  t = createTranslator(lang);
+  document.documentElement.lang = lang;
+  applyI18n(document, t);
+  document.title = t("popup.title");
   renderBanners(st);
   renderAlertReasons(st);
   renderChallenges(st);
@@ -284,13 +306,21 @@ async function refresh() {
 }
 
 async function init() {
+  // 初期言語はブラウザ言語から推定し、state が返り次第 settings の言語で上書きする
+  lang = String(navigator.language || "").toLowerCase().startsWith("ja") ? "ja" : "en";
+  t = createTranslator(lang);
+  document.documentElement.lang = lang;
+  applyI18n(document, t);
+  document.title = t("popup.title");
+
   // まずfetch(更新)を非同期で走らせつつ、キャッシュを即表示 → 更新出来たら再描画
   const refreshing = refresh();
 
   const resp = await sendMsg({ type: "GET_STATE" });
   if (!resp || !resp.ok || !resp.state) {
-    document.querySelector("main").innerHTML =
-      '<p class="empty">バックグラウンドと通信できませんでした。拡張を再読み込みしてください。</p>';
+    document.querySelector("main").innerHTML = `<p class="empty">${esc(
+      t("popup.backgroundError")
+    )}</p>`;
     return;
   }
   captureNewKeys(resp.state);

@@ -1,8 +1,11 @@
 // オプションページ: 設定の読み込み・保存・トークンテスト
 
+import { createTranslator, applyI18n, normalizeLang } from "./lib/i18n.js";
+
 const DEFAULT_SETTINGS = {
   token: "",
   username: "",
+  language: "auto", // "auto" | "ja" | "en"
   thresholdHours: 24,
   pollMinutes: 5,
   notifyNewNotifications: true,
@@ -15,6 +18,8 @@ const DEFAULT_SETTINGS = {
 const $ = (id) => document.getElementById(id);
 
 let loaded = { ...DEFAULT_SETTINGS };
+let lang = "en";
+let t = createTranslator(lang);
 
 function sendMsg(msg) {
   return new Promise((resolve) => {
@@ -29,9 +34,38 @@ function sendMsg(msg) {
   });
 }
 
+/** 選択された言語設定(と Chrome の UI 言語)で画面全体を翻訳する */
+function applyLanguage(pref) {
+  let uiLang = "";
+  try {
+    uiLang = chrome.i18n?.getUILanguage?.() || "";
+  } catch {
+    /* ignore */
+  }
+  lang = normalizeLang(pref, uiLang);
+  t = createTranslator(lang);
+  document.documentElement.lang = lang;
+  applyI18n(document, t);
+  document.title = t("options.title");
+  $("token-help").innerHTML = t("options.tokenHelp");
+  // 更新間隔の選択肢(1分 / 2 min など)
+  document.querySelectorAll("#opt-poll option").forEach((opt) => {
+    opt.textContent = t("options.minutes", { count: Number(opt.value) });
+  });
+  updateShowTokenButton();
+  refreshNotifPermission();
+}
+
+function updateShowTokenButton() {
+  const hidden = $("opt-token").type === "password";
+  $("btn-show-token").textContent = hidden ? t("options.show") : t("options.hide");
+}
+
 async function load() {
   const { settings } = await chrome.storage.local.get("settings");
   loaded = { ...DEFAULT_SETTINGS, ...(settings || {}) };
+  applyLanguage(loaded.language);
+  $("opt-language").value = loaded.language || "auto";
   $("opt-username").value = loaded.username || "";
   $("opt-token").value = loaded.token || "";
   $("opt-threshold").value = loaded.thresholdHours ?? 24;
@@ -46,9 +80,11 @@ async function load() {
 function readForm() {
   const threshold = Math.max(1, Math.min(720, parseInt($("opt-threshold").value, 10) || 24));
   const poll = Math.max(1, Math.min(60, parseInt($("opt-poll").value, 10) || 5));
+  const language = $("opt-language").value || "auto";
   return {
     token: $("opt-token").value.trim(),
     username: $("opt-username").value.trim(),
+    language: language === "ja" || language === "en" ? language : "auto",
     thresholdHours: threshold,
     pollMinutes: poll,
     notifyNewNotifications: $("opt-notify-new").checked,
@@ -64,13 +100,14 @@ async function save() {
   const prevThresholdHours = loaded.thresholdHours;
   await chrome.storage.local.set({ settings: next });
   loaded = next;
+  applyLanguage(next.language);
   const resp = await sendMsg({ type: "SETTINGS_CHANGED", prevThresholdHours });
   const el = $("save-status");
   if (resp && resp.ok) {
-    el.textContent = "保存しました。更新を実行しました。";
+    el.textContent = t("options.saved");
     el.className = "status ok";
   } else {
-    el.textContent = "保存はしましたが、更新に失敗しました: " + (resp?.error || "?");
+    el.textContent = t("options.saveFailed", { error: resp?.error || "?" });
     el.className = "status err";
   }
   setTimeout(() => {
@@ -80,24 +117,24 @@ async function save() {
 
 async function testToken() {
   const el = $("test-result");
-  el.textContent = "テスト中…";
+  el.textContent = t("options.testing");
   el.className = "status";
   const token = $("opt-token").value.trim();
   if (!token) {
-    el.textContent = "トークンが空です";
+    el.textContent = t("options.tokenEmpty");
     el.className = "status err";
     return;
   }
   const resp = await sendMsg({ type: "TEST_TOKEN", token });
   if (resp && resp.ok) {
-    el.textContent = `OK — 進行中 ${resp.count}局(通信将棋)/ 全${resp.total}局`;
+    el.textContent = t("options.testOk", { count: resp.count, total: resp.total });
     el.className = "status ok";
   } else {
-    let msg = resp?.error || "不明なエラー";
-    if (resp?.error === "unauthorized") msg = "トークンが無効です(401)";
-    else if (resp?.error === "rate-limited") msg = "レート制限中です(429)。少し待って再試行してください";
-    else if (resp?.error === "no-token") msg = "トークンが空です";
-    el.textContent = `失敗: ${msg}`;
+    let msg = resp?.error || t("options.err.unknown");
+    if (resp?.error === "unauthorized") msg = t("options.err.unauthorized");
+    else if (resp?.error === "rate-limited") msg = t("options.err.rateLimited");
+    else if (resp?.error === "no-token") msg = t("options.err.noToken");
+    el.textContent = t("options.testFailed", { error: msg });
     el.className = "status err";
   }
 }
@@ -108,9 +145,9 @@ async function refreshNotifPermission() {
   try {
     const level = await chrome.notifications.getPermissionLevel();
     if (level === "granted") {
-      el.textContent = "通知権限: 許可されています";
+      el.textContent = t("options.notifPermission.granted");
     } else {
-      el.textContent = `通知権限: ${level} — ChromeとOS(Windows)の通知設定を確認してください。`;
+      el.textContent = t("options.notifPermission.other", { level });
     }
   } catch {
     el.textContent = "";
@@ -126,16 +163,14 @@ async function testNotif() {
       {
         type: "basic",
         iconUrl: "icons/icon128.png",
-        title: "Lishogi通知: テスト",
-        message: "これが表示されれば、デスクトップ通知は正常です。",
+        title: t("options.testNotifTitle"),
+        message: t("options.testNotifMessage"),
         priority: 2,
       },
       () => resolve(!chrome.runtime.lastError)
     );
   });
-  el.textContent = ok
-    ? "送信しました。デスクトップ(通知センター)を確認してください。"
-    : "送信に失敗しました。ChromeとWindowsの通知設定を確認してください。";
+  el.textContent = ok ? t("options.testNotifSent") : t("options.testNotifFailed");
   el.className = ok ? "status ok" : "status err";
   setTimeout(() => {
     el.textContent = "";
@@ -143,13 +178,13 @@ async function testNotif() {
 }
 
 async function resetReadState() {
-  if (!confirm("既読状態をリセットしますか?\n(次回ポーリングで既存のお知らせ・対局が静かに再記録され、赤判定がやり直されます)")) {
+  if (!confirm(t("options.resetConfirm"))) {
     return;
   }
   await chrome.storage.local.remove("ack");
   await sendMsg({ type: "SETTINGS_CHANGED", prevThresholdHours: -1 });
   const el = $("save-status");
-  el.textContent = "既読状態をリセットしました。";
+  el.textContent = t("options.resetDone");
   el.className = "status ok";
   setTimeout(() => {
     el.textContent = "";
@@ -160,17 +195,18 @@ $("btn-save").addEventListener("click", save);
 $("btn-test-token").addEventListener("click", testToken);
 $("btn-test-notif").addEventListener("click", testNotif);
 $("btn-reset-read").addEventListener("click", resetReadState);
+$("opt-language").addEventListener("change", () => {
+  // 保存前でもプレビューできるように即時反映
+  applyLanguage($("opt-language").value);
+});
 $("btn-show-token").addEventListener("click", () => {
   const input = $("opt-token");
-  const btn = $("btn-show-token");
   if (input.type === "password") {
     input.type = "text";
-    btn.textContent = "隠す";
   } else {
     input.type = "password";
-    btn.textContent = "表示";
   }
+  updateShowTokenButton();
 });
 
 load();
-refreshNotifPermission();

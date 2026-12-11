@@ -1,9 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "Lishogi 通信将棋・お知らせ通知",
-  "version": "1.0.0",
+  "default_locale": "en",
+  "name": "__MSG_extensionName__",
+  "version": "1.1.0",
   "minimum_chrome_version": "110",
-  "description": "Lishogiの通信将棋の残り時間・お知らせ・挑戦を監視し、アイコンを赤くしてデスクトップ通知します。",
+  "description": "__MSG_extensionDescription__",
   "permissions": ["storage", "alarms", "notifications"],
   "host_permissions": ["https://lishogi.org/*"],
   "background": {
@@ -19,7 +20,7 @@
     }
   ],
   "action": {
-    "default_title": "Lishogi 通信将棋・お知らせ",
+    "default_title": "__MSG_actionTitle__",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",

@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "Lishogi 通信将棋・お知らせ通知"
+  },
+  "extensionDescription": {
+    "message": "Lishogiの通信将棋の残り時間・お知らせ・挑戦を監視し、アイコンを赤くしてデスクトップ通知します。"
+  },
+  "actionTitle": {
+    "message": "Lishogi 通信将棋・お知らせ"
+  }
+}

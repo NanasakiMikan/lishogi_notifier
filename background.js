@@ -24,11 +24,13 @@ import {
   challengeKey,
   gameUrl,
 } from "./lib/format.js";
+import { createTranslator, normalizeLang } from "./lib/i18n.js";
 
 const DEFAULT_SETTINGS = {
   // トークンは未設定(空)。オプション画面でユーザー自身のトークンを入力する。
   token: "",
   username: "", // 表示用の任意の名前(ロジックには使わない)
+  language: "auto", // "auto" | "ja" | "en"
   thresholdHours: 24, // 残り時間がこれ以下で「危険」とみなす
   pollMinutes: 5,
   notifyNewNotifications: true, // 新しいお知らせでデスクトップ通知
@@ -40,6 +42,17 @@ const DEFAULT_SETTINGS = {
 
 const MAX_TRACKED_KEYS = 300;
 const MAX_TRACKED_URLS = 50;
+
+/** 設定と Chrome の UI 言語から表示言語を決める */
+function resolveLang(settings) {
+  let uiLang = "";
+  try {
+    uiLang = chrome.i18n?.getUILanguage?.() || "";
+  } catch {
+    /* ignore */
+  }
+  return normalizeLang(settings?.language, uiLang);
+}
 
 // ---------------------------------------------------------------- storage
 
@@ -167,7 +180,7 @@ chrome.notifications.onClicked.addListener(async (id) => {
 
 // ---------------------------------------------------------------- 危険対局の判定
 
-async function handleUrgentGames(games, settings) {
+async function handleUrgentGames(games, settings, t, lang) {
   const ack = await getAck();
   const thresholdSeconds = (settings.thresholdHours || 24) * 3600;
   const notifiedGames = { ...ack.notifiedGames };
@@ -207,8 +220,11 @@ async function handleUrgentGames(games, settings) {
     if (settings.notifyUrgentGames !== false) {
       ok = await showNotification(
         `urgent-${g.gameId}-${Date.now().toString(36)}`,
-        "Lishogi: 残り時間にご注意",
-        `vs ${opp} — 残り ${formatRemaining(g.secondsLeft)}`,
+        t("notify.urgent.title"),
+        t("notify.urgent.message", {
+          opponent: opp,
+          remaining: formatRemaining(g.secondsLeft, false, lang),
+        }),
         gameUrl(g)
       );
     }
@@ -220,7 +236,7 @@ async function handleUrgentGames(games, settings) {
 
 // ---------------------------------------------------------------- お知らせの判定
 
-async function handleNewNotifications(notifications, settings) {
+async function handleNewNotifications(notifications, settings, t, lang) {
   const ack = await getAck();
   const keys = notifications.map(notificationKey);
 
@@ -246,10 +262,10 @@ async function handleNewNotifications(notifications, settings) {
       done.push(key);
       continue;
     }
-    const d = describeNotification(n);
+    const d = describeNotification(n, lang);
     const ok = await showNotification(
       `note-${hashKey(key)}-${Date.now().toString(36)}`,
-      "Lishogi: 新しいお知らせ",
+      t("notify.new.title"),
       d.text ? `${d.title} — ${d.text}` : d.title,
       d.url
     );
@@ -267,7 +283,7 @@ async function handleNewNotifications(notifications, settings) {
  * 挑戦は件数が少なく対応が急を要するため、初回取得時にも既存の挑戦は通知する
  * (最大5件。アイコンのstorm防止のため上限を設ける)。
  */
-async function handleChallenges(challenges, settings) {
+async function handleChallenges(challenges, settings, t, lang) {
   const ack = await getAck();
   const notifiedSet = new Set(ack.notifiedChallenges);
   const fresh = challenges.filter((c) => !notifiedSet.has(challengeKey(c)));
@@ -280,10 +296,10 @@ async function handleChallenges(challenges, settings) {
     for (const c of fresh) done.push(challengeKey(c));
   } else {
     for (const c of fresh.slice(0, 5)) {
-      const d = describeChallenge(c);
+      const d = describeChallenge(c, lang);
       const ok = await showNotification(
         `chal-${d.id}-${Date.now().toString(36)}`,
-        "Lishogi: 挑戦が届きました",
+        t("notify.challenge.title"),
         d.title,
         d.url
       );
@@ -301,7 +317,7 @@ async function handleChallenges(challenges, settings) {
  * 通信将棋で「相手番 → 自分の手番」に変わった対局を検出する。
  * 初回は静かに記録(seeding)。
  */
-async function handleTurnChanges(games, settings) {
+async function handleTurnChanges(games, settings, t) {
   const ack = await getAck();
   const last = { ...ack.lastIsMyTurn };
 
@@ -343,12 +359,12 @@ async function handleTurnChanges(games, settings) {
     for (const g of changes) {
       const opp = g.opponent?.username || "?";
       const title = isNewGame.has(g.gameId)
-        ? "Lishogi: 新しい対局(あなたの番)"
-        : "Lishogi: あなたの番です";
+        ? t("notify.turn.new")
+        : t("notify.turn.title");
       const ok = await showNotification(
         `turn-${g.gameId}-${Date.now().toString(36)}`,
         title,
-        `vs ${opp} — 通信将棋`,
+        t("notify.turn.message", { opponent: opp }),
         gameUrl(g)
       );
       if (!ok) failedIds.push(g.gameId);
@@ -404,11 +420,12 @@ async function fetchViaTabs(path) {
 let polling = false;
 
 /** ハンドラ単位で例外を隔離する(1つの失敗が後続を殺さないため) */
-async function safeHandler(label, fn, cachePatch) {
+async function safeHandler(label, fn, cachePatch, t) {
   try {
     await fn();
   } catch (e) {
-    cachePatch.lastError = cachePatch.lastError || `${label}の処理に失敗しました: ${String(e)}`;
+    cachePatch.lastError =
+      cachePatch.lastError || t("error.handlerFailed", { label, error: String(e) });
   }
 }
 
@@ -417,6 +434,8 @@ async function runPoll() {
   polling = true;
   try {
     const settings = await getSettings();
+    const lang = resolveLang(settings);
+    const t = createTranslator(lang);
     const cachePatch = { lastError: null };
 
     // --- 対局 (OAuthトークン) ---
@@ -426,12 +445,22 @@ async function runPoll() {
         cachePatch.games = correspondenceOnly(res.games);
         cachePatch.gamesAt = Date.now();
         cachePatch.tokenInvalid = false;
-        await safeHandler("危険対局", () => handleUrgentGames(cachePatch.games, settings), cachePatch);
-        await safeHandler("手番変更", () => handleTurnChanges(cachePatch.games, settings), cachePatch);
+        await safeHandler(
+          t("handler.urgent"),
+          () => handleUrgentGames(cachePatch.games, settings, t, lang),
+          cachePatch,
+          t
+        );
+        await safeHandler(
+          t("handler.turn"),
+          () => handleTurnChanges(cachePatch.games, settings, t),
+          cachePatch,
+          t
+        );
       } else if (res.error === "unauthorized") {
         cachePatch.tokenInvalid = true;
       } else {
-        cachePatch.lastError = `対局の取得に失敗しました (${res.error})`;
+        cachePatch.lastError = t("error.games", { error: res.error });
       }
     } else {
       // トークン未設定: 古い対局キャッシュをクリア
@@ -463,13 +492,18 @@ async function runPoll() {
       cachePatch.notificationsAt = Date.now();
       cachePatch.notificationsUnread = nres.unread;
       cachePatch.sessionNeeded = false;
-      await safeHandler("お知らせ", () => handleNewNotifications(nres.notifications, settings), cachePatch);
+      await safeHandler(
+        t("handler.notifications"),
+        () => handleNewNotifications(nres.notifications, settings, t, lang),
+        cachePatch,
+        t
+      );
     } else if (nres.status === 401 || nres.status === 0) {
       cachePatch.sessionNeeded = true;
     } else {
       cachePatch.lastError = cachePatch.lastError
         ? cachePatch.lastError
-        : `お知らせの取得に失敗しました (${nres.error})`;
+        : t("error.notifications", { error: nres.error });
     }
 
     let cres = await fetchChallenges();
@@ -484,11 +518,16 @@ async function runPoll() {
     if (cres.ok) {
       cachePatch.challenges = cres.challenges;
       cachePatch.challengesAt = Date.now();
-      await safeHandler("挑戦", () => handleChallenges(cres.challenges, settings), cachePatch);
+      await safeHandler(
+        t("handler.challenges"),
+        () => handleChallenges(cres.challenges, settings, t, lang),
+        cachePatch,
+        t
+      );
     } else if (!sessionFailed) {
       cachePatch.lastError = cachePatch.lastError
         ? cachePatch.lastError
-        : `挑戦の取得に失敗しました (${cres.error})`;
+        : t("error.challenges", { error: cres.error });
     }
 
     cachePatch.lastPollAt = Date.now();
@@ -497,7 +536,9 @@ async function runPoll() {
   } catch (e) {
     // 予期しない例外でポーリング全体が落ちても、エラーを記録して終了する
     try {
-      await saveCachePatch({ lastError: `ポーリング中にエラーが発生しました: ${String(e)}` });
+      const settings = await getSettings();
+      const t = createTranslator(resolveLang(settings));
+      await saveCachePatch({ lastError: t("error.poll", { error: String(e) }) });
     } catch {
       /* ignore */
     }
@@ -514,6 +555,8 @@ async function computeDerived() {
     getCache(),
     getAck(),
   ]);
+  const lang = resolveLang(settings);
+  const t = createTranslator(lang);
   const ackedSet = new Set(ack.notificationKeys);
   const dismissedSet = new Set(ack.dismissedNotifications);
   const dismissedChallenges = new Set(ack.dismissedChallenges);
@@ -532,23 +575,34 @@ async function computeDerived() {
   );
   // アイコンが赤い理由(ポップアップの表示用)
   const alertReasons = [];
-  if (turnAlert) alertReasons.push("自分の手番になりました(未確認)");
+  if (turnAlert) alertReasons.push(t("alert.turn"));
   if (pendingChallenges.length > 0)
-    alertReasons.push(`保留中の挑戦 ${pendingChallenges.length}件`);
-  if (unackedCount > 0) alertReasons.push(`未確認のお知らせ ${unackedCount}件`);
+    alertReasons.push(t("alert.challenges", { count: pendingChallenges.length }));
+  if (unackedCount > 0)
+    alertReasons.push(t("alert.notifications", { count: unackedCount }));
   if (urgentGames.length > 0) {
     const detail = urgentGames
       .slice(0, 3)
-      .map((g) => `vs ${g.opponent?.username || "?"}, 残り${formatRemaining(g.secondsLeft)}`)
+      .map((g) =>
+        t("alert.urgentDetail", {
+          opponent: g.opponent?.username || "?",
+          remaining: formatRemaining(g.secondsLeft, false, lang),
+        })
+      )
       .join(" / ");
     alertReasons.push(
-      `残り時間不足(しきい値${settings.thresholdHours || 24}時間) ${urgentGames.length}局: ${detail}`
+      t("alert.urgent", {
+        threshold: settings.thresholdHours || 24,
+        count: urgentGames.length,
+        detail,
+      })
     );
   }
   return {
     settings,
     cache,
     ack,
+    lang,
     unackedCount,
     urgentGames,
     pendingChallenges,
@@ -588,7 +642,7 @@ async function updateIcon() {
 // ---------------------------------------------------------------- ポップアップへ渡す状態
 
 async function buildState() {
-  const { settings, cache, unackedCount, urgentGames, pendingChallenges, alertReasons, alert, turnAlert } =
+  const { settings, cache, lang, unackedCount, urgentGames, pendingChallenges, alertReasons, alert, turnAlert } =
     await computeDerived();
   const ack = await getAck();
   const ackedSet = new Set(ack.notificationKeys);
@@ -598,12 +652,12 @@ async function buildState() {
   const notifications = cache.notifications
     .filter((n) => !dismissedSet.has(notificationKey(n)))
     .map((n) => {
-      const d = describeNotification(n);
+      const d = describeNotification(n, lang);
       return { ...d, key: notificationKey(n), read: !!n.read, isNew: !ackedSet.has(notificationKey(n)) };
     });
 
   const challenges = pendingChallenges.map((c) => ({
-    ...describeChallenge(c),
+    ...describeChallenge(c, lang),
     status: c?.status || null,
     fetchedAt: cache.challengesAt,
   }));
@@ -623,6 +677,8 @@ async function buildState() {
   return {
     settings: {
       username: settings.username,
+      language: settings.language,
+      lang,
       thresholdHours: settings.thresholdHours,
       pollMinutes: settings.pollMinutes,
       notifyNewNotifications: settings.notifyNewNotifications,
