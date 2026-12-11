@@ -15,10 +15,24 @@ Chrome拡張です。
 
 ## インストール方法
 
-1. Chromeで `chrome://extensions` を開く
-2. 右上の「**デベロッパーモード**」をON
-3. 「**パッケージ化されていない拡張機能を読み込む**」をクリック
-4. このフォルダ(`lishogi_notifier`)を選択
+### Release の zip からインストール(推奨)
+
+1. [Releases](https://github.com/NanasakiMikan/lishogi_notifier/releases) から最新の `lishogi_notifier-x.y.z.zip` をダウンロード
+2. zip を任意のフォルダに**展開(解凍)**する
+3. Chromeで `chrome://extensions` を開く
+4. 右上の「**デベロッパーモード**」をON
+5. 「**パッケージ化されていない拡張機能を読み込む**」をクリックし、展開したフォルダ(`manifest.json` が入っているフォルダ)を選択
+
+> Chrome では zip のままではインストールできません。必ず展開してください。<br>
+> 展開したフォルダは削除しないでください(削除すると拡張が無効になります)。
+
+### ソースからインストール
+
+1. このリポジトリを clone または「Code → Download ZIP」でダウンロードして展開
+2. Chromeで `chrome://extensions` を開く
+3. 右上の「**デベロッパーモード**」をON
+4. 「**パッケージ化されていない拡張機能を読み込む**」をクリック
+5. 展開したフォルダ(`lishogi_notifier`、`manifest.json` が入っているフォルダ)を選択
 
 ## 使い方
 
