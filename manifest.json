@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Lishogi 通信将棋・お知らせ通知",
-  "version": "1.4.5",
+  "version": "1.0.0",
   "minimum_chrome_version": "110",
   "description": "Lishogiの通信将棋の残り時間・お知らせ・挑戦を監視し、アイコンを赤くしてデスクトップ通知します。",
   "permissions": ["storage", "alarms", "notifications"],
