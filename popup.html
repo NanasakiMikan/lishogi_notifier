@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <title>Lishogi 通知</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <div class="title">
+      <img src="icons/icon32.png" width="20" height="20" alt="" />
+      <span>Lishogi 通知</span>
+    </div>
+    <div class="header-buttons">
+      <button id="btn-refresh" title="今すぐ更新">⟳</button>
+      <button id="btn-options" title="設定">⚙</button>
+    </div>
+  </header>
+
+  <div id="banners"></div>
+  <div id="alert-reasons" class="alert-reasons hidden"></div>
+
+  <main>
+    <section id="section-challenges">
+      <h2>挑戦 <span id="challenges-count" class="count"></span></h2>
+      <ul id="challenges-list" class="list"></ul>
+    </section>
+
+    <section id="section-notify">
+      <h2>お知らせ <span id="notify-count" class="count"></span></h2>
+      <ul id="notify-list" class="list"></ul>
+    </section>
+
+    <section id="section-games">
+      <h2>通信将棋 <span id="games-count" class="count"></span></h2>
+      <ul id="games-list" class="list"></ul>
+      <p id="games-empty" class="empty hidden">進行中の通信将棋はありません</p>
+    </section>
+  </main>
+
+  <footer>
+    <span id="last-updated"></span>
+    <span id="refreshing" class="hidden">更新中…</span>
+  </footer>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

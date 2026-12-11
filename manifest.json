@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Lishogi 通信将棋・お知らせ通知",
+  "version": "1.4.5",
+  "minimum_chrome_version": "110",
+  "description": "Lishogiの通信将棋の残り時間・お知らせ・挑戦を監視し、アイコンを赤くしてデスクトップ通知します。",
+  "permissions": ["storage", "alarms", "notifications"],
+  "host_permissions": ["https://lishogi.org/*"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://lishogi.org/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "action": {
+    "default_title": "Lishogi 通信将棋・お知らせ",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

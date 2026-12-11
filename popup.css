@@ -1,0 +1,333 @@
+:root {
+  --bg: #f0f0ee;
+  --card: #ffffff;
+  --text: #2c2a28;
+  --muted: #8a8580;
+  --accent: #b58863;
+  --red: #d33a2c;
+  --red-bg: #fdeae8;
+  --border: #e2dfda;
+  --board: #f0d9b5;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  width: 380px;
+  max-height: 560px;
+  overflow-y: auto;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+  font-size: 13px;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.header-buttons button {
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  font-size: 15px;
+  cursor: pointer;
+  margin-left: 4px;
+  color: var(--text);
+}
+
+.header-buttons button:hover {
+  background: var(--board);
+}
+
+#banners {
+  padding: 0 12px;
+}
+
+.alert-reasons {
+  margin: 8px 12px 0;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: var(--red-bg);
+  border: 1px solid #f0c4bf;
+  color: #9c2b21;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.alert-reasons .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+  flex-shrink: 0;
+}
+
+.banner {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--red-bg);
+  border: 1px solid #f0c4bf;
+  color: #9c2b21;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.banner.info {
+  background: #fff7e0;
+  border-color: #eedd9f;
+  color: #7a5c00;
+}
+
+.banner button {
+  flex-shrink: 0;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+main {
+  padding: 4px 12px 8px;
+}
+
+section {
+  margin-top: 12px;
+}
+
+h2 {
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: none;
+  letter-spacing: 0.03em;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.count {
+  background: var(--accent);
+  color: #fff;
+  border-radius: 10px;
+  padding: 0 7px;
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.count:empty {
+  display: none;
+}
+
+.list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+  transition: border-color 0.1s, background 0.1s;
+}
+
+.item:hover {
+  border-color: var(--accent);
+  background: #fffaf2;
+}
+
+.item.urgent {
+  border-color: var(--red);
+  background: var(--red-bg);
+}
+
+.item.urgent:hover {
+  background: #fbdcd8;
+}
+
+.item-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.item-title {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item-date {
+  color: var(--muted);
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.item .dismiss {
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.item .dismiss:hover {
+  background: var(--red-bg);
+  color: var(--red);
+}
+
+.item-hint {
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 3px;
+}
+
+.item.challenge {
+  border-left: 3px solid var(--accent);
+}
+
+.item-text {
+  color: #55504b;
+  font-size: 12px;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.new-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+/* 将棋アイテム */
+.game-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.game-opponent {
+  font-weight: 600;
+}
+
+.game-rating {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.badge {
+  font-size: 10px;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-weight: 600;
+}
+
+.badge.my-turn {
+  background: #2e7d32;
+  color: #fff;
+}
+
+.badge.their-turn {
+  background: #e6e2dc;
+  color: #6d675f;
+}
+
+.badge.sente {
+  background: var(--board);
+  color: #5d4326;
+}
+
+.badge.gote {
+  background: #5d4326;
+  color: #f0d9b5;
+}
+
+.game-time {
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.game-time .label {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+  margin-right: 4px;
+}
+
+.item.urgent .game-time {
+  color: var(--red);
+}
+
+.empty {
+  color: var(--muted);
+  font-size: 12px;
+  padding: 8px 2px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 11px;
+}

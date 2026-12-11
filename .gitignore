@@ -1,0 +1,15 @@
+# 開発用・一時ファイル
+_shot/
+.agents/
+.opencode/
+opencode.json
+node_modules/
+
+# ストア提出用の生成物
+store-assets/*.zip
+dist/
+
+# OS / エディタ
+Thumbs.db
+.DS_Store
+*.log

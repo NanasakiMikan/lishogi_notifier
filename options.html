@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <title>Lishogi 通知 — 設定</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="wrap">
+    <h1>Lishogi 通知 — 設定</h1>
+
+    <section class="card">
+      <h2>アカウント</h2>
+      <label class="field">
+        <span>Lishogiユーザー名</span>
+        <input type="text" id="opt-username" placeholder="NanansakiMikan" />
+      </label>
+      <label class="field">
+        <span>APIトークン (Personal Access Token)</span>
+        <span class="inline">
+          <input type="password" id="opt-token" autocomplete="off" />
+          <button type="button" id="btn-show-token" class="small">表示</button>
+        </span>
+      </label>
+      <p class="help">
+        通信将棋の残り時間を取得するために必要です。<br />
+        <a href="https://lishogi.org/account/oauth/token" target="_blank" rel="noopener">lishogi.org/account/oauth/token</a>
+        でトークンを発行します(スコープは未チェックのままで大丈夫です)。<br />
+        お知らせ(通知)の取得にはトークンは不要で、このChromeでのlishogi.orgログインセッションを使用します。
+      </p>
+      <p>
+        <button type="button" id="btn-test-token" class="small">トークンをテスト</button>
+        <span id="test-result" class="status"></span>
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>監視</h2>
+      <label class="field">
+        <span>残り時間のしきい値(時間)</span>
+        <input type="number" id="opt-threshold" min="1" max="720" step="1" />
+      </label>
+      <p class="help">この時間以下になるとアイコンが赤くなり、通知されます。デフォルトは24時間(1日)。</p>
+      <label class="field">
+        <span>更新間隔</span>
+        <select id="opt-poll">
+          <option value="1">1分</option>
+          <option value="2">2分</option>
+          <option value="5">5分</option>
+          <option value="10">10分</option>
+          <option value="15">15分</option>
+          <option value="30">30分</option>
+          <option value="60">60分</option>
+        </select>
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>デスクトップ通知</h2>
+      <label class="check">
+        <input type="checkbox" id="opt-notify-new" />
+        <span>新しいお知らせ(メッセージなど)が届いたとき</span>
+      </label>
+      <label class="check">
+        <input type="checkbox" id="opt-notify-urgent" />
+        <span>対局の残り時間がしきい値以下になったとき</span>
+      </label>
+      <label class="check">
+        <input type="checkbox" id="opt-notify-challenges" />
+        <span>挑戦が届いたとき</span>
+      </label>
+      <label class="check">
+        <input type="checkbox" id="opt-notify-turns" />
+        <span>通信将棋で相手番から自分の手番になったとき</span>
+      </label>
+      <p class="help">通知をクリックすると該当ページが開きます。</p>
+      <p>
+        <button type="button" id="btn-test-notif" class="small">テスト通知を送る</button>
+        <span id="test-notif-result" class="status"></span>
+      </p>
+      <p class="help" id="notif-permission"></p>
+    </section>
+
+    <section class="card">
+      <h2>データ</h2>
+      <p>
+        <button type="button" id="btn-reset-read">既読状態をリセット</button>
+        <span class="help-inline">(アイコンの赤判定をやり直します)</span>
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>デバッグ</h2>
+      <label class="check">
+        <input type="checkbox" id="opt-debug" />
+        <span>デバッグ情報を表示する(アイコンが赤い理由をポップアップに表示)</span>
+      </label>
+    </section>
+
+    <div class="save-row">
+      <button type="button" id="btn-save" class="primary">保存して今すぐ更新</button>
+      <span id="save-status" class="status"></span>
+    </div>
+  </div>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>
