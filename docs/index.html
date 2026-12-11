@@ -27,16 +27,9 @@
   }
   p, li { font-size: 15px; }
   ul { padding-left: 1.4em; }
-  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
-  th, td { border: 1px solid #e0d6c4; padding: 8px 10px; text-align: left; vertical-align: top; }
-  th { background: #f3ece0; }
   code {
     font-family: Consolas, "Courier New", monospace;
     font-size: 0.92em; background: #f0e8db; padding: 1px 5px; border-radius: 4px;
-  }
-  .note {
-    background: #fff9ef; border: 1px solid #e8dcc6; border-left: 4px solid #b58863;
-    border-radius: 6px; padding: 14px 18px; margin: 20px 0;
   }
   hr { border: 0; border-top: 1px solid #e6dac6; margin: 56px 0 40px; }
   a { color: #8a6b45; }
@@ -46,111 +39,92 @@
 <body>
 <main>
   <h1>プライバシーポリシー<br />Lishogi 通信将棋・お知らせ通知</h1>
-  <p class="updated">最終更新日: 2026-12-11</p>
+  <p class="updated">最終更新日: 2026-12-12</p>
 
+  <h2>1. 収集・保存する情報</h2>
   <p>
-    本プライバシーポリシーは、Chrome 拡張機能「Lishogi 通信将棋・お知らせ通知」(以下「本拡張機能」)における、
-    利用者の情報の取り扱いを説明するものです。
+    本拡張機能「Lishogi 通信将棋・お知らせ通知」は、以下の情報をユーザーのブラウザ内の
+    ローカルストレージ(<code>chrome.storage</code>)にのみ保存します。
   </p>
-
-  <h2>1. 収集・送信しない情報</h2>
-  <p>本拡張機能は、開発者を含む第三者のサーバーに対して、利用者の情報を<strong>一切収集・送信しません</strong>。</p>
   <ul>
-    <li>アクセス解析・テレメトリ・広告はありません。</li>
-    <li>取得したデータを販売・共有することはありません。</li>
-    <li>本拡張機能が通信するのは <code>https://lishogi.org</code> のみです。</li>
+    <li>ユーザーが設定画面に入力した Lishogi APIトークン</li>
+    <li>通知設定、残り時間のしきい値、更新間隔、表示言語などの各種設定値</li>
+    <li>通知判定(手番変更の検出など)のために一時保持する対局状態のキャッシュ</li>
   </ul>
 
-  <h2>2. 本拡張機能が取り扱うデータ</h2>
-  <p>
-    本拡張機能は、機能の提供のために以下のデータを取得し、<strong>利用者の PC 内の <code>chrome.storage.local</code> にのみ保存</strong>します。
-  </p>
-  <table>
-    <thead>
-      <tr><th>データ</th><th>用途</th><th>保存場所</th></tr>
-    </thead>
-    <tbody>
-      <tr><td>Lishogi ユーザー名</td><td>表示・動作設定</td><td>ローカル</td></tr>
-      <tr><td>Lishogi API トークン(Personal Access Token)</td><td>通信将棋の残り時間の取得</td><td>ローカル</td></tr>
-      <tr><td>進行中の通信将棋の情報(相手名・持ち時間など)</td><td>ポップアップ表示・残り時間の監視</td><td>ローカル</td></tr>
-      <tr><td>お知らせ・挑戦の情報</td><td>ポップアップ表示・通知</td><td>ローカル</td></tr>
-      <tr><td>既読状態・非表示にした項目の記録</td><td>通知の重複防止・×ボタンの永続化</td><td>ローカル</td></tr>
-    </tbody>
-  </table>
-  <p>
-    API トークンは、<code>https://lishogi.org</code> へのリクエストの <code>Authorization</code> ヘッダーにのみ使用します。
-    これ以外の送信先には送信しません。
-  </p>
-  <p>
-    お知らせ・挑戦の取得には、利用者がこの Chrome でログインしている <code>lishogi.org</code> のセッション Cookie を、
-    <code>lishogi.org</code> のページ上で実行されるコンテンツスクリプト経由で使用します。
-    Cookie の内容を読み取ったり、外部に送信したりすることはありません。
-  </p>
-
-  <h2>3. 通信先</h2>
-  <p>本拡張機能は、以下の <code>lishogi.org</code> のエンドポイントにのみアクセスします。</p>
+  <h2>2. 情報の利用目的と外部送信について</h2>
   <ul>
-    <li><code>/api/account/playing</code> — 進行中の通信将棋と残り時間の取得</li>
-    <li><code>/notify</code> — お知らせの取得</li>
-    <li><code>/challenge</code> — 挑戦の取得</li>
+    <li>
+      保存された APIトークンは、対局状況・お知らせ・挑戦情報を取得する目的でのみ、
+      <code>https://lishogi.org/</code> への直接通信(HTTPS)に使用されます。
+    </li>
+    <li>
+      また、ログインセッションが必要な一部のお知らせ・挑戦情報の取得にあたり、
+      開いている <code>lishogi.org</code> タブのコンテンツスクリプト経由で同サイトと通信します。
+    </li>
+    <li>
+      <strong>開発者のサーバーや第三者へのデータ送信・収集は一切行いません。</strong>
+      広告配信やアクセス解析(トラッキング)も組み込んでいません。
+    </li>
   </ul>
 
-  <h2>4. 権限の利用目的</h2>
-  <table>
-    <thead><tr><th>権限</th><th>目的</th></tr></thead>
-    <tbody>
-      <tr><td><code>storage</code></td><td>設定・トークン・既読状態・取得キャッシュのローカル保存</td></tr>
-      <tr><td><code>alarms</code></td><td>設定した間隔での定期監視</td></tr>
-      <tr><td><code>notifications</code></td><td>デスクトップ通知の表示</td></tr>
-      <tr><td><code>https://lishogi.org/*</code></td><td>上記エンドポイントへのアクセスと、ログインセッション経由の取得</td></tr>
-    </tbody>
-  </table>
-
-  <h2>5. データの削除</h2>
-  <ul>
-    <li>設定画面で API トークンを空にして保存すると、トークンは削除されます。</li>
-    <li>設定画面の「既読状態をリセット」で、既読・非表示の記録を削除できます。</li>
-    <li>本拡張機能をアンインストールすると、<code>chrome.storage.local</code> に保存されたすべてのデータが Chrome により削除されます。</li>
-  </ul>
-
-  <h2>6. 子どものプライバシー</h2>
-  <p>本拡張機能は、13 歳未満の子どもから意図的に情報を収集することはありません(そもそも一切収集しません)。</p>
-
-  <h2>7. 本ポリシーの変更</h2>
+  <h2>3. 情報の削除方法</h2>
   <p>
-    本ポリシーを変更する場合は、本ページを更新し、最終更新日を改定します。
-    重要な変更がある場合は、リポジトリのリリースノートでお知らせします。
+    ブラウザの拡張機能管理画面(<code>chrome://extensions</code>)から本拡張機能をアンインストールするか、
+    拡張機能のローカルストレージを削除することで、保存されたすべての設定と APIトークンは完全に削除されます。
   </p>
 
-  <h2>8. お問い合わせ</h2>
-  <p>
-    本拡張機能および本ポリシーに関するお問い合わせは、以下までお願いします。
-  </p>
+  <h2>4. お問い合わせ</h2>
+  <p>本プライバシーポリシーや拡張機能に関するお問い合わせは、GitHub リポジトリの Issues までご連絡ください。</p>
   <ul>
-    <li>メール: <a href="mailto:lishogi_notifier@googlegroups.com">lishogi_notifier@googlegroups.com</a></li>
     <li>GitHub: <a href="https://github.com/NanasakiMikan/lishogi_notifier/issues">https://github.com/NanasakiMikan/lishogi_notifier/issues</a></li>
   </ul>
 
   <hr />
 
-  <h1 id="english">Privacy Policy (English Summary)</h1>
-  <p class="updated">Last updated: 2026-12-11</p>
+  <h1 id="english">Privacy Policy</h1>
+  <p class="updated">Last Updated: 2026-12-12</p>
   <p>
-    "Lishogi 通信将棋・お知らせ通知" (Lishogi Correspondence Shogi &amp; Notification) is a Chrome extension
-    that monitors your Lishogi correspondence games, notifications, and challenges.
+    This privacy policy explains how the Chrome extension
+    "Lishogi Correspondence &amp; Notification Notifier" handles your information.
   </p>
+
+  <h2>1. Information We Collect and Store</h2>
   <ul>
-    <li><strong>No data collection.</strong> The extension does not collect, transmit, sell, or share any user data
-      with the developer or any third party. There is no analytics, telemetry, or advertising.</li>
-    <li><strong>Local storage only.</strong> Settings, your Lishogi API token, game/notification/challenge data,
-      and read/dismiss state are stored in <code>chrome.storage.local</code> on your device.</li>
-    <li><strong>Network access.</strong> Requests are made only to <code>https://lishogi.org</code> (the official
-      Lishogi site), using your own API token and/or your existing lishogi.org login session in this browser.</li>
-    <li><strong>Deletion.</strong> Clear the token or read state in the options page, or uninstall the extension
-      to remove all stored data.</li>
-    <li><strong>Contact.</strong> Please email
-      <a href="mailto:lishogi_notifier@googlegroups.com">lishogi_notifier@googlegroups.com</a> or open an issue at
-      <a href="https://github.com/NanasakiMikan/lishogi_notifier/issues">https://github.com/NanasakiMikan/lishogi_notifier/issues</a>.</li>
+    <li>Your Lishogi personal API token entered in the options page</li>
+    <li>Extension preferences (notification toggles, remaining time threshold, polling interval, display language)</li>
+    <li>Temporary cache of game states used solely to detect turn changes and trigger notifications</li>
+  </ul>
+
+  <h2>2. How We Use Information &amp; Third-Party Sharing</h2>
+  <ul>
+    <li>
+      Your API token is used exclusively to communicate directly with
+      <code>https://lishogi.org/</code> over HTTPS in order to fetch your correspondence games,
+      notifications, and challenges.
+    </li>
+    <li>
+      For notifications and challenges that require a login session, the extension communicates with
+      <code>https://lishogi.org/</code> through a content script running in an open
+      <code>lishogi.org</code> tab.
+    </li>
+    <li>
+      <strong>We do not transmit or collect any data on developer servers or third parties.</strong>
+      No advertising or analytics (tracking) is included.
+    </li>
+  </ul>
+
+  <h2>3. How to Delete Your Information</h2>
+  <p>
+    Uninstalling the extension from Chrome's extension management page
+    (<code>chrome://extensions</code>), or clearing the extension's local storage, permanently deletes
+    all stored settings and your API token.
+  </p>
+
+  <h2>4. Contact</h2>
+  <p>For questions about this privacy policy or the extension, please open an issue on the GitHub repository.</p>
+  <ul>
+    <li>GitHub: <a href="https://github.com/NanasakiMikan/lishogi_notifier/issues">https://github.com/NanasakiMikan/lishogi_notifier/issues</a></li>
   </ul>
 
   <footer>
