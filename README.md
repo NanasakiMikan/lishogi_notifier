@@ -29,9 +29,9 @@ Chrome拡張です。
 
 自動更新されるため、以降のバージョンアップは手動操作なしで反映されます。
 
-### Release の zip からインストール(手動)
+### 開発者向け: zip から手動インストール
 
-Chrome ウェブストアを使わず、配布 zip から手動でインストールすることもできます。
+一般のユーザーはストア版をご利用ください。以下は開発・検証用の手順です。
 
 1. [Releases](https://github.com/NanasakiMikan/lishogi_notifier/releases) から最新の `lishogi_notifier-x.y.z.zip` をダウンロード
 2. zip を任意のフォルダに**展開(解凍)**する
