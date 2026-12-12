@@ -1,8 +1,11 @@
 # Chrome Web Store Listing — Lishogi 通信将棋・お知らせ通知
 
-> Last Updated: 2026-12-11
+> Last Updated: 2026-12-13
 
 ## Store Listing
+
+**Store URL**
+https://chromewebstore.google.com/detail/lishogi-correspondence-no/keppdmlpjmikolmkcldmojoedihpipdg
 
 **Extension Name** [REQUIRED]
 Lishogi 通信将棋・お知らせ通知
@@ -101,7 +104,7 @@ https://nanasakimikan.github.io/lishogi_notifier/
 
 ## Distribution
 
-**Visibility**: Public(予定)
+**Visibility**: Public(公開済み)
 **Regions**: All regions
 
 ## Developer Info
@@ -118,11 +121,13 @@ https://github.com/NanasakiMikan/lishogi_notifier/issues
 
 **Homepage URL** [RECOMMENDED]
 
+https://chromewebstore.google.com/detail/lishogi-correspondence-no/keppdmlpjmikolmkcldmojoedihpipdg
+
 ## Version History
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 1.1.0 | 2026-12-11 | 日本語/English のUI切替(Auto/日本語/English)。Chromeの言語設定に追従し、基本は英語・Chromeが日本語なら日本語。通知文言・時間表示・設定画面もローカライズ | Ready |
+| 1.1.0 | 2026-12-11 | 日本語/English のUI切替(Auto/日本語/English)。Chromeの言語設定に追従し、基本は英語・Chromeが日本語なら日本語。通知文言・時間表示・設定画面もローカライズ | Published (2026-12-13) |
 | 1.0.0 | 2026-12-11 | 初回リリース。通信将棋の残り時間・お知らせ・挑戦の監視、手番数バッジ、手番になった直後に一度だけ赤くなるアイコン、デスクトップ通知、設定画面(しきい値・更新間隔・通知ON/OFF・テスト通知) | Superseded |
 
 ## Review Notes

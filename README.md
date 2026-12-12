@@ -6,6 +6,10 @@ Chrome拡張です。
 バッチから通信将棋の残り時間・自分の手番の対局・挑戦通知などを
 受け取ることができます。
 
+> [!NOTE]
+> Chrome ウェブストアで公開中です。<br>
+> **[Chrome ウェブストアからインストール](https://chromewebstore.google.com/detail/lishogi-correspondence-no/keppdmlpjmikolmkcldmojoedihpipdg)**
+
 ## 機能
 
 - 残りが**24時間以下**(設定変更可能)の対局、**未確認のお知らせ**、**保留中の挑戦**があるとアイコンが赤くなる
@@ -15,7 +19,19 @@ Chrome拡張です。
 
 ## インストール方法
 
-### Release の zip からインストール(推奨)
+### Chrome ウェブストアからインストール(推奨)
+
+**[Chrome ウェブストア — Lishogi Correspondence & Notification Notifier](https://chromewebstore.google.com/detail/lishogi-correspondence-no/keppdmlpjmikolmkcldmojoedihpipdg)**
+
+1. 上のリンクを開く
+2. 「**Chrome に追加**」をクリック
+3. 確認ダイアログで「**拡張機能を追加**」を選択
+
+自動更新されるため、以降のバージョンアップは手動操作なしで反映されます。
+
+### Release の zip からインストール(手動)
+
+Chrome ウェブストアを使わず、配布 zip から手動でインストールすることもできます。
 
 1. [Releases](https://github.com/NanasakiMikan/lishogi_notifier/releases) から最新の `lishogi_notifier-x.y.z.zip` をダウンロード
 2. zip を任意のフォルダに**展開(解凍)**する
@@ -81,6 +97,8 @@ popup.html/.js/.css  ポップアップUI
 options.html/.js/.css 設定画面
 lib/api.js         Lishogi APIラッパー
 lib/format.js      時間フォーマット・お知らせの表示整形
+lib/i18n.js        日本語/English の文言辞書と翻訳ヘルパー
+_locales/          manifest 用のロケール情報(ja/en)
 icons/             アイコン(通常・赤)
 tools/make_icons.ps1  アイコン生成スクリプト
 ```
